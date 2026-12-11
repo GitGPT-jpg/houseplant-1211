@@ -1,17 +1,20 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+const opener = "No rush — I left the leaf I dropped Tuesday on the windowsill; ";
+const punch = "it's crisp now — a tiny souvenir of the last time you remembered to water me.";
+const text = opener + punch;
+
+function checkOneLiner(value: string): string {
+  const clean = value.replace(/\s+/g, " ").trim();
+  const okLength = clean.length >= 1 && clean.length <= 200;
+  if (!okLength) throw new Error(`length ${clean.length} out of range`);
+  if (clean.includes("\n") || clean.includes("\r"))
+    throw new Error("newlines not allowed");
+  return clean;
+}
+
+const finalText = checkOneLiner(text);
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
-
-const text =
-  "No rush — I left the leaf I dropped Tuesday on the windowsill; it's crisp now, a little souvenir of the last time you remembered me.";
-
-if (text.length < 1 || text.length > 200) {
-  throw new Error(`Entry length ${text.length} chars (allowed 1-200)`);
-}
-if (!text.trim() || text.includes("\n")) {
-  throw new Error("Entry must be one non-empty line");
-}
-
-writeFileSync(join(outDir, "entry.txt"), text, "utf8");
+writeFileSync(join(outDir, "entry.txt"), finalText, "utf8");
